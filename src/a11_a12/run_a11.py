@@ -76,12 +76,12 @@ def main() -> None:
     for metric in ("roc_auc", "pr_auc"):
         table[f"delta_{metric}"] = table[metric] - table["seed"].map(v2[metric])
     rule = a8["decision_rule"]
-    table["meets_roc_auc_threshold"] = table["delta_roc_auc"] >= rule["min_delta_roc_auc"]
-    table["meets_pr_auc_threshold"] = table["delta_pr_auc"] >= rule["min_delta_average_precision"]
-    table.loc[table["arm"] == "V2", ["meets_roc_auc_threshold", "meets_pr_auc_threshold"]] = pd.NA
-    table.insert(3, "partition", "validation")
+    is_arm = table["arm"] != "V2"      # the rule does not apply to the comparator itself
+    table["meets_roc_auc_threshold"] = (table["delta_roc_auc"] >= rule["min_delta_roc_auc"]).astype("boolean").where(is_arm)
+    table["meets_pr_auc_threshold"] = (table["delta_pr_auc"] >= rule["min_delta_average_precision"]).astype("boolean").where(is_arm)
+    table.insert(3, "evaluation_rows", "validation")
     table["validation_rows_digest"] = table["seed"].map(digests)
-    keep = ["seed", "arm", "added_features", "n_added_features", "partition", "n_births", "n_events", "roc_auc", "pr_auc",
+    keep = ["seed", "arm", "added_features", "n_added_features", "evaluation_rows", "n_births", "n_events", "roc_auc", "pr_auc",
             "delta_roc_auc", "delta_pr_auc", "meets_roc_auc_threshold", "meets_pr_auc_threshold", "brier_score",
             "calibration_intercept", "calibration_slope", "validation_rows_digest"]
     c.TABLES.mkdir(parents=True, exist_ok=True)

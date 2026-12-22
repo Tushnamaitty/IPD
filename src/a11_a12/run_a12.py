@@ -15,7 +15,8 @@ import pandas as pd
 
 import common as c
 from a12_truncation import HISTORY_COLUMNS, level_migration, months_before_interview, truncated_history
-from a4_history import HISTORY_FEATURE, NO_OBSERVED_PREVIOUS_INSTITUTIONAL_CS, OBSERVED_PREVIOUS_INSTITUTIONAL_CS, UNOBSERVED_HISTORY
+from a4_history import (HISTORY_FEATURE, NO_OBSERVED_PREVIOUS_INSTITUTIONAL_CS, OBSERVED_PREVIOUS_INSTITUTIONAL_CS,
+                        UNKNOWN_HISTORY, UNOBSERVED_HISTORY)
 
 OBSERVED = [OBSERVED_PREVIOUS_INSTITUTIONAL_CS, NO_OBSERVED_PREVIOUS_INSTITUTIONAL_CS]
 
@@ -66,23 +67,25 @@ def main() -> None:
     c.TABLES.mkdir(parents=True, exist_ok=True)
     results.to_csv(c.TABLES / "a12_truncation_results.csv", index=False, lineterminator="\n")
 
+    # Train + validation only, and only their sum: publishing the parts next to the sum would
+    # let a suppressed cell be recovered by subtraction. The rare unknown_history rows are pooled.
+    development = np.sort(np.r_[split["fit"], split["calib"], valid])
     migration = []
-    parts = {"train": np.sort(np.r_[split["fit"], split["calib"]]), "validation": valid}
-    parts["train_and_validation"] = np.sort(np.r_[parts["train"], valid])
     for w in a12["truncated_windows_months"]:
-        for part, positions in parts.items():
-            table = level_migration(histories[full][HISTORY_FEATURE].iloc[positions], histories[w][HISTORY_FEATURE].iloc[positions])
-            table.insert(0, "seed42_partition", part)
-            table.insert(0, "history_window_months", w)
-            migration.append(table)
+        before, after = (histories[k][HISTORY_FEATURE].iloc[development] for k in (full, w))
+        known = before.ne(UNKNOWN_HISTORY).to_numpy()
+        table = level_migration(before[known], after[known])
+        table["share_of_full_window_level"] = table["n_births"] / table.groupby("level_full_window")["n_births"].transform("sum")
+        table.loc[len(table)] = {"level_full_window": UNKNOWN_HISTORY, "level_truncated": "any_level_pooled", "n_births": int((~known).sum())}
+        table.insert(0, "history_window_months", w)
+        migration.append(table)
     migration = pd.concat(migration, ignore_index=True)
-    from_observed = migration["level_full_window"].isin(OBSERVED)
-    totals = migration.groupby(["history_window_months", "seed42_partition", "level_full_window"])["n_births"].transform("sum")
-    migration["share_of_full_window_level"] = (migration["n_births"] / totals).round(4)
-    summary = migration[from_observed & migration["moved_to_unobserved"]].groupby(["history_window_months", "seed42_partition"])["n_births"].sum()
-    small = migration["n_births"] < minimum
-    migration["n_births"] = [c.suppressed(n, minimum) for n in migration["n_births"]]
-    migration.loc[small, "share_of_full_window_level"] = pd.NA
+    if (migration["n_births"] < minimum).any():
+        raise RuntimeError("Migration table has a cell below the disclosure minimum")
+    migration["share_of_full_window_level"] = migration["share_of_full_window_level"].astype(float).round(4)
+    migration.insert(1, "seed42_rows", "train_and_validation")
+    observed = migration[migration["level_full_window"].isin(OBSERVED) & migration["level_truncated"].eq(UNOBSERVED_HISTORY)]
+    summary = observed.groupby("history_window_months")["n_births"].sum()
     migration.to_csv(c.TABLES / "a12_level_migration.csv", index=False, lineterminator="\n")
 
     c.print_qa(qa)
