@@ -40,16 +40,16 @@ pyreadstat 1.3.6, PyYAML 6.0.3. The numpy, pandas, scikit-learn and xgboost vers
 ## A12: what was done
 
 - An earlier birth is visible only if `v008 - b3` is at most 36 (or 24) months. The history rules are A4's.
-- The 59-month row is V2 itself, using V2's own `b19` 0-59 rule. For 37 or fewer births `b19` and `v008 - b3` differ by
-  2 months, and they often differ by 1, because `v008 - b3` ignores the day of the month.
+- The 59-month row is V2 itself, using V2's own `b19` 0-59 rule. `b19` and `v008 - b3` often differ by 1 month, because
+  `v008 - b3` ignores the day of the month, and by 2 months for 37 births.
 - **Additions to the handoff,** both in `a12_truncation_results.csv`: a `no_history` row (V2 without its three history
   columns), needed to express losses as a share of the gain; and `index_birth_within_*` rows, explained below.
 
 | History window | ROC-AUC | PR-AUC | Share of history's gain lost (ROC / PR) | Observed births moved to "unobserved" |
 | --- | --- | --- | --- | --- |
 | 59 months (V2) | 0.8484 | 0.6524 | - | - |
-| 36 months | 0.8255 | 0.5892 | 76% / 74% | 25,784 of 35,292 (73%) |
-| 24 months | 0.8200 | 0.5726 | 94% / 93% | 33,252 of 35,292 (94%) |
+| 36 months | 0.8255 | 0.5892 | 76% / 74% | 25,784 of 35,291 (73%) |
+| 24 months | 0.8200 | 0.5726 | 94% / 93% | 33,252 of 35,291 (94%) |
 | No history columns | 0.8183 | 0.5668 | 100% | - |
 
 Metrics are on the 30,227 validation births. Moved births are counted over training plus validation.
