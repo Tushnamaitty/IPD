@@ -1,0 +1,30 @@
+# A11 / A12 design, fixed before any real-data scoring.
+# Source: "A11 and A12 new experiments handoff (Gaurav)", Dec 17 2026.
+baseline: V2                      # A8 arm H1 = F1_detail_history_state (11 inputs, 13 model columns)
+model: xgboost
+# Hyperparameters and the A8 thresholds are NOT repeated here: they are read from
+# A7/outputs/a7_run_summary.json and A8/config.yaml so they cannot drift.
+evaluation_partition: validation
+test_partition: never_indexed_never_scored
+reserved_a9_seeds: [11, 22, 33, 44, 55]   # refused by the code
+
+a11:
+  seeds: [42, 7, 2026, 99]
+  arms:
+    V2: []
+    V2_interval: [preceding_birth_interval_band]
+    V2_transition: [facility_transition]
+    V2_interval_transition: [preceding_birth_interval_band, facility_transition]
+  # b11 is categorical so that "no preceding interval" is its own level and nothing is imputed.
+  # Bands are the standard DHS report bands, chosen before scoring; no other coding was tried.
+  interval_band_upper_months: {"under_18m": 17, "18_23m": 23, "24_35m": 35, "36_47m": 47, "48_59m": 59}
+
+a12:
+  seed: 42
+  full_window_months: 59          # V2's own rule: b19 in 0..59
+  truncated_windows_months: [36, 24]   # earlier birth visible only if v008 - b3 <= window
+  secondary_rows: index_birth_within_window   # same fitted models, scored on the validation subset
+  no_history_reference: true      # V2 minus its three history columns; denominator for "share of gain lost"
+
+disclosure:
+  min_cell: 10
