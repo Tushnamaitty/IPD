@@ -1,0 +1,13 @@
+feature,level,n_births,share_of_cohort
+preceding_birth_interval_band,no_preceding_interval,83341,0.414
+preceding_birth_interval_band,24_35m,34437,0.1711
+preceding_birth_interval_band,36_47m,21134,0.105
+preceding_birth_interval_band,60m_plus,19560,0.0972
+preceding_birth_interval_band,18_23m,18660,0.0927
+preceding_birth_interval_band,48_59m,12727,0.0632
+preceding_birth_interval_band,under_18m,11452,0.0569
+facility_transition,not_observable,160020,0.7949
+facility_transition,stayed_public,29961,0.1488
+facility_transition,stayed_private,6701,0.0333
+facility_transition,private_to_public,2477,0.0123
+facility_transition,public_to_private,2152,0.0107
