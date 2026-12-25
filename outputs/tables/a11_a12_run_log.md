@@ -52,6 +52,11 @@ pyreadstat 1.3.6, PyYAML 6.0.3. The numpy, pandas, scikit-learn and xgboost vers
 | 24 months | 0.8200 | 0.5726 | 94% / 93% | 33,252 of 35,291 (94%) |
 | No history columns | 0.8183 | 0.5668 | 100% | - |
 
+**Why "history's gain" here is smaller than in the paper.** Table I reports +0.043 ROC-AUC and +0.111 PR-AUC for
+history added to the eight core features, at the A4 settings (depth 6). Here it is +0.030 and +0.086: history added to
+core features, facility detail and state, at the frozen A7 settings (depth 4). Both are correct, but the A12
+percentages are shares of the second figure and must not be applied to +0.043.
+
 Metrics are on the 30,227 validation births. Moved births are counted over training plus validation.
 
 ## Limitations
@@ -74,4 +79,9 @@ Metrics are on the 30,227 validation births. Moved births are counted over train
    reuse. This branch therefore carries the `v2-final-eval` history, including Rifa's commits, although the handoff
    asks for the two tracks to share none. A pull request to `main` would show all of it.
 2. **Repository visibility** must be confirmed before anything is pushed.
-3. **Draft paper.** Sections IV-B to IV-D were not available; the committed A4, A7 and A8 code was used instead.
+
+## Check against the paper (25 December 2026)
+
+`paper_revised.pdf` was read after the runs. Sections IV-B to IV-D match what was implemented: cohort, history levels,
+eleven inputs, splits, seeds, frozen settings, preprocessing and the A8 thresholds. No code, feature or result
+changed; only these notes were updated.

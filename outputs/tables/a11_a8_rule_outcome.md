@@ -42,9 +42,13 @@ V2 on the same validation rows, identical to the committed A8 results:
 Report A11 as a negative result and keep V2 as the final model. **No A9 scoring pass is needed.** No other coding of
 either feature was tried, and none should be tried in search of a pass.
 
-This is consistent with the paper's claim that history adds little once the setting of care is known, but only for
-these two features. A12 shows the claim **cannot** be stated for history in general: V2's existing delivery-history
-columns are worth 0.030 ROC-AUC and 0.086 PR-AUC.
+This fits the paper's finding that setting of care carries more of the signal than individual history, but only for
+these two features. It does **not** show that history in general adds little: the reconstructed delivery history is
+the paper's largest single ablation gain, and it is still worth 0.030 ROC-AUC and 0.086 PR-AUC when facility detail
+and state are already in the model (A12).
+
+The preceding birth interval was one of the 36 V1 predictors and is not in the core set C8. It is known before
+delivery, so timing does not rule it out. A11 shows that leaving it out of V2 costs nothing measurable.
 
 ## Limitations
 

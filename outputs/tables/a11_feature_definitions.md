@@ -70,4 +70,6 @@ for one birth in five.
 - Banding discards detail within a band. A numeric coding was not tried.
 - Previous sector is the mother's recall of up to five years.
 - The most recent *observed* institutional birth may not be the most recent birth.
+- The transition uses the recorded place of the index birth. As Section IV-A of the paper notes, that may reflect a
+  referral during labour, so `public_to_private` may partly be a consequence of the caesarean decision.
 - Both features are associations with caesarean delivery, not causes of it.
