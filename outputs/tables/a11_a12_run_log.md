@@ -4,7 +4,7 @@
 - **Who ran what:** all code, runs and first drafts of these notes were produced by Claude Code (Claude Opus 5.6) on
   Gaurav's machine, at Gaurav's request. Owner: Gaurav. Reviewer: Tushnamaitty.
 - **Branch:** `a11-a12-experiments-gaurav`, cut from `v2-final-eval` at `94cc99d`.
-- **Design committed before scoring:** `0824848` (A11), `44d8372` (A12). `50a2135` fixes output writing only.
+- **Design committed before scoring:** `d166356` (A11), `a7f36d9` (A12). `023e315` fixes output writing only.
 
 ## Environment
 
